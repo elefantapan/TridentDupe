@@ -11,13 +11,10 @@ import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -29,13 +26,14 @@ public class SpectatorTotem extends Module {
         Both
     }
 
-    private static final long ALERT_DURATION_MS = 2600;
+    private static final long ALERT_DURATION_MS = 5000;
 
-    private final Setting<AlertMode> mode = settings.getDefaultGroup().add(new EnumSetting.Builder<AlertMode>()
-        .name("mode")
-        .description("Nearby alerts, spectator-mode change alerts, or both.")
-        .defaultValue(AlertMode.Both)
-        .build()
+    private final Setting<AlertMode> mode = settings.getDefaultGroup().add(
+        new EnumSetting.Builder<AlertMode>()
+            .name("mode")
+            .description("Nearby alerts, spectator-mode change alerts, or both.")
+            .defaultValue(AlertMode.Both)
+            .build()
     );
 
     private final List<Alert> alerts = new ArrayList<>();
@@ -43,7 +41,11 @@ public class SpectatorTotem extends Module {
     private final Set<UUID> spectatorsLastTick = new HashSet<>();
 
     public SpectatorTotem() {
-        super(Categories.Render, "spectator-totem", "Shows animated alerts when spectators are nearby or enter spectator mode.");
+        super(
+            Categories.Render,
+            "spectator-totem",
+            "Shows animated alerts when spectators are nearby or enter spectator mode."
+        );
     }
 
     @Override
@@ -69,6 +71,7 @@ public class SpectatorTotem extends Module {
 
         if (mode.get() == AlertMode.Nearby || mode.get() == AlertMode.Both) {
             Set<UUID> nearbyNow = new HashSet<>();
+
             double maxDistance = mc.options.getEffectiveRenderDistance() * 16.0;
             double maxDistanceSq = maxDistance * maxDistance;
 
@@ -78,6 +81,7 @@ public class SpectatorTotem extends Module {
 
                 UUID id = player.getUUID();
                 nearbyNow.add(id);
+
                 if (!nearbyLastTick.contains(id)) {
                     addAlert(id, player.getName().getString(), AlertMode.Nearby, now);
                 }
@@ -95,6 +99,7 @@ public class SpectatorTotem extends Module {
 
                 UUID id = info.getProfile().id();
                 spectatorNow.add(id);
+
                 if (!spectatorsLastTick.contains(id)) {
                     addAlert(id, info.getProfile().name(), AlertMode.SpectatorChange, now);
                 }
@@ -111,6 +116,7 @@ public class SpectatorTotem extends Module {
 
     private void refreshKnownSpectators() {
         spectatorsLastTick.clear();
+
         if (mc.getConnection() == null) return;
 
         for (PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
@@ -131,8 +137,17 @@ public class SpectatorTotem extends Module {
 
         long now = System.currentTimeMillis();
         Alert alert = alerts.get(alerts.size() - 1);
+
         double age = (now - alert.createdAt) / (double) ALERT_DURATION_MS;
-        double pop = age < 0.18 ? 0.65 + age * 2.7 : 1.14 - Math.min(1.0, (age - 0.18) / 0.82) * 0.14;
+        double scale;
+
+        if (age < 0.18) {
+            double t = age / 0.18;
+            scale = 0.65 + 0.55 * (1.0 - Math.pow(1.0 - t, 3));
+        } else {
+            double t = Math.min(1.0, (age - 0.18) / 0.82);
+            scale = 1.20 - 0.20 * t;
+        }
 
         HudRenderer renderer = HudRenderer.INSTANCE;
         renderer.begin(event.graphics);
@@ -141,29 +156,58 @@ public class SpectatorTotem extends Module {
             ? alert.name + " is watching"
             : alert.name + " is in spectator";
 
-        double textWidth = renderer.textWidth(title, true);
-        int cardWidth = (int) Math.max(220, textWidth + 92);
-        int cardHeight = 58;
-        int x = (event.screenWidth - cardWidth) / 2;
-        int y = event.screenHeight / 3;
+        int avatarSize = (int) (48 * scale);
+        int textWidth = (int) renderer.textWidth(title, true);
+        int cardWidth = Math.max(220, textWidth + 32);
+        int cardHeight = avatarSize + 48;
 
-        renderer.quad(x, y, x + cardWidth, y + cardHeight, new Color(20, 16, 30, 220));
-        renderer.item(new ItemStack(Items.TOTEM_OF_UNDYING), x + 10, y + 10, (float) pop, true);
+        int x = (event.screenWidth - cardWidth) / 2;
+        int y = (event.screenHeight - cardHeight) / 2;
+
+        renderer.quad(
+            x,
+            y,
+            cardWidth,
+            cardHeight,
+            new Color(20, 16, 30, 220)
+        );
 
         AbstractClientPlayer player = findLoadedPlayer(alert.id);
+
         if (player != null) {
-            renderer.entity(player, x + 48, y + 4, 42, 50, (float) pop, event.tickDelta);
+            int portraitX = event.screenWidth / 2 - avatarSize / 2;
+
+            renderer.entity(
+                player,
+                portraitX,
+                y + 5,
+                avatarSize,
+                avatarSize,
+                0,
+                0
+            );
         }
 
-        renderer.text(title, x + 96, y + 22, new Color(255, 255, 255), true);
+        renderer.text(
+            title,
+            event.screenWidth / 2.0 - textWidth / 2.0,
+            y + avatarSize + 14,
+            new Color(255, 255, 255),
+            true
+        );
+
         renderer.end();
     }
 
     private AbstractClientPlayer findLoadedPlayer(UUID id) {
         if (mc.level == null) return null;
+
         for (AbstractClientPlayer player : mc.level.players()) {
-            if (player.getUUID().equals(id)) return player;
+            if (player.getUUID().equals(id)) {
+                return player;
+            }
         }
+
         return null;
     }
 
