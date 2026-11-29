@@ -1,11 +1,10 @@
 package com.example.addon.modules;
 
-import meteordevelopment.meteorclient.events.render.Render2DEvent;
+import com.example.addon.AddonTemplate;
+import meteordevelopment.meteorclient.systems.hud.HudElement;
+import meteordevelopment.meteorclient.systems.hud.HudElementInfo;
 import meteordevelopment.meteorclient.systems.hud.HudRenderer;
-import meteordevelopment.meteorclient.systems.modules.Categories;
-import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.render.color.Color;
-import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.level.GameType;
 
@@ -13,44 +12,74 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class SpectatorHUD extends Module {
+public class SpectatorHUD extends HudElement {
+    public static final HudElementInfo<SpectatorHUD> INFO =
+        new HudElementInfo<>(
+            AddonTemplate.HUD_GROUP,
+            "spectator-list",
+            "Lists online players whose game mode is spectator.",
+            SpectatorHUD::new
+        );
+
     private static final Color TITLE_COLOR = new Color(210, 150, 255);
     private static final Color PLAYER_COLOR = new Color(255, 255, 255);
     private static final Color MUTED_COLOR = new Color(170, 170, 170);
 
+    private final List<String> names = new ArrayList<>();
+
     public SpectatorHUD() {
-        super(Categories.Render, "spectator-hud", "Displays the online players currently listed in spectator mode.");
+        super(INFO);
     }
 
-    @EventHandler
-    private void onRender2D(Render2DEvent event) {
-        if (mc.getConnection() == null) return;
+    @Override
+    public void tick(HudRenderer renderer) {
+        names.clear();
 
-        List<String> names = new ArrayList<>();
-        for (PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
-            if (info.getGameMode() == GameType.SPECTATOR) {
-                names.add(info.getProfile().name());
+        if (mc.getConnection() != null) {
+            for (PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
+                if (info.getGameMode() == GameType.SPECTATOR) {
+                    names.add(info.getProfile().name());
+                }
             }
         }
+
         names.sort(Comparator.naturalOrder());
 
-        HudRenderer renderer = HudRenderer.INSTANCE;
-        renderer.begin(event.graphics);
+        double width = renderer.textWidth("Spectators (" + names.size() + ")", true);
 
-        double x = 8;
-        double y = 8;
-        renderer.text("Spectators (" + names.size() + ")", x, y, TITLE_COLOR, true);
-        y += renderer.textHeight() + 3;
-
-        if (names.isEmpty()) {
-            renderer.text("None detected", x, y, MUTED_COLOR, true);
-        } else {
-            for (String name : names) {
-                renderer.text(name, x, y, PLAYER_COLOR, true);
-                y += renderer.textHeight() + 2;
-            }
+        for (String name : names) {
+            width = Math.max(width, renderer.textWidth(name, true));
         }
 
-        renderer.end();
+        if (names.isEmpty()) {
+            width = Math.max(width, renderer.textWidth("None detected", true));
+        }
+
+        setSize(width, renderer.textHeight(true) * (names.size() + 1) + 3);
+    }
+
+    @Override
+    public void render(HudRenderer renderer) {
+        double drawY = y;
+
+        renderer.text(
+            "Spectators (" + names.size() + ")",
+            x,
+            drawY,
+            TITLE_COLOR,
+            true
+        );
+
+        drawY += renderer.textHeight(true) + 3;
+
+        if (names.isEmpty()) {
+            renderer.text("None detected", x, drawY, MUTED_COLOR, true);
+            return;
+        }
+
+        for (String name : names) {
+            renderer.text(name, x, drawY, PLAYER_COLOR, true);
+            drawY += renderer.textHeight(true) + 2;
+        }
     }
 }
