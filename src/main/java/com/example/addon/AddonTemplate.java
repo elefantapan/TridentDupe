@@ -12,6 +12,10 @@ import meteordevelopment.meteorclient.systems.hud.Hud;
 import meteordevelopment.meteorclient.systems.hud.HudGroup;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
+import com.example.addon.modules.SpectatorESP;
+import com.example.addon.modules.SpectatorHUD;
+import com.example.addon.modules.SpectatorTotem;
+
 import org.slf4j.Logger;
 
 public class AddonTemplate extends MeteorAddon {
@@ -34,6 +38,9 @@ public class AddonTemplate extends MeteorAddon {
 
         // 3. Registrera HUD-element (om du har kvar exempel-HUD)
         Hud.get().register(HudExample.INFO);
+        Modules.get().add(new SpectatorESP());
+        Modules.get().add(new SpectatorHUD());
+        Modules.get().add(new SpectatorTotem());
     }
 
     @Override
