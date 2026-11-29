@@ -1,3 +1,4 @@
+
 package com.example.addon.modules;
 
 import com.example.addon.AddonTemplate;
@@ -5,6 +6,7 @@ import meteordevelopment.meteorclient.systems.hud.HudElement;
 import meteordevelopment.meteorclient.systems.hud.HudElementInfo;
 import meteordevelopment.meteorclient.systems.hud.HudRenderer;
 import meteordevelopment.meteorclient.utils.render.color.Color;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.level.GameType;
 
@@ -17,7 +19,7 @@ public class SpectatorHUD extends HudElement {
         new HudElementInfo<>(
             AddonTemplate.HUD_GROUP,
             "spectator-list",
-            "Lists online players whose game mode is spectator.",
+            "Displays players currently listed in spectator mode.",
             SpectatorHUD::new
         );
 
@@ -25,18 +27,18 @@ public class SpectatorHUD extends HudElement {
     private static final Color PLAYER_COLOR = new Color(255, 255, 255);
     private static final Color MUTED_COLOR = new Color(170, 170, 170);
 
-    private final List<String> names = new ArrayList<>();
-
     public SpectatorHUD() {
         super(INFO);
     }
 
     @Override
-    public void tick(HudRenderer renderer) {
-        names.clear();
+    public void render(HudRenderer renderer) {
+        List<String> names = new ArrayList<>();
 
-        if (mc.getConnection() != null) {
-            for (PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
+        Minecraft minecraft = Minecraft.getInstance();
+
+        if (minecraft.getConnection() != null) {
+            for (PlayerInfo info : minecraft.getConnection().getOnlinePlayers()) {
                 if (info.getGameMode() == GameType.SPECTATOR) {
                     names.add(info.getProfile().name());
                 }
@@ -45,7 +47,9 @@ public class SpectatorHUD extends HudElement {
 
         names.sort(Comparator.naturalOrder());
 
-        double width = renderer.textWidth("Spectators (" + names.size() + ")", true);
+        double width = renderer.textWidth(
+            "Spectators (" + names.size() + ")", true
+        );
 
         for (String name : names) {
             width = Math.max(width, renderer.textWidth(name, true));
@@ -55,19 +59,14 @@ public class SpectatorHUD extends HudElement {
             width = Math.max(width, renderer.textWidth("None detected", true));
         }
 
-        setSize(width, renderer.textHeight(true) * (names.size() + 1) + 3);
-    }
+        double height = renderer.textHeight(true) * (names.size() + 1) + 3;
+        setSize(width, height);
 
-    @Override
-    public void render(HudRenderer renderer) {
         double drawY = y;
 
         renderer.text(
             "Spectators (" + names.size() + ")",
-            x,
-            drawY,
-            TITLE_COLOR,
-            true
+            x, drawY, TITLE_COLOR, true
         );
 
         drawY += renderer.textHeight(true) + 3;
