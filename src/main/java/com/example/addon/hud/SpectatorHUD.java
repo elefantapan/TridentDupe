@@ -13,9 +13,9 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 
 import java.util.List;
 
-public class SpectatorHud extends HudElement {
-    public static final HudElementInfo<SpectatorHud> INFO = new HudElementInfo<>(
-        AddonTemplate.HUD_GROUP, "spectator-hud", "Lists everyone currently in spectator mode.", SpectatorHud::new);
+public class SpectatorHUD extends HudElement {
+    public static final HudElementInfo<SpectatorHUD> INFO = new HudElementInfo<>(
+        AddonTemplate.HUD_GROUP, "spectator-hud", "Lists everyone currently in spectator mode.", SpectatorHUD::new);
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
@@ -38,7 +38,7 @@ public class SpectatorHud extends HudElement {
         .name("show-when-empty").description("Keep the box visible with no spectators.")
         .defaultValue(true).build());
 
-    public SpectatorHud() {
+    public SpectatorHUD() {
         super(INFO);
     }
 
