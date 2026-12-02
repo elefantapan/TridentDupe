@@ -8,11 +8,9 @@ import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -146,7 +144,7 @@ public class SpectatorWarn extends Module {
         int x = event.screenWidth / 2 - size / 2;
         int y = event.screenHeight / 2 - size / 2;
 
-        PlayerSkin skin = shown.getSkin();
-        PlayerFaceRenderer.draw(event.drawContext, skin, x, y, size);
+        var skin = shown.getSkin();
+        PlayerFaceExtractor.extractRenderState(event.graphics, skin, x, y, size);
     }
 }
