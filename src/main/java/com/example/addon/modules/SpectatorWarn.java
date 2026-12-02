@@ -1,7 +1,7 @@
 package com.example.addon.modules;
 
-import com.example.spectator.SpectatorAddon;
-import com.example.spectator.SpectatorUtils;
+import com.example.addon.AddonTemplate;
+import com.example.addon.SpectatorUtils;
 import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.render.Render2DEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
@@ -65,7 +65,7 @@ public class SpectatorWarn extends Module {
     private long showUntil;
 
     public SpectatorWarn() {
-        super(SpectatorAddon.CATEGORY, "spectator-warn", "Shows the head of a spectator like an elder guardian jumpscare.");
+        super(AddonTemplate.CATEGORY, "spectator-warn", "Shows the head of a spectator like an elder guardian jumpscare.");
     }
 
     @Override
