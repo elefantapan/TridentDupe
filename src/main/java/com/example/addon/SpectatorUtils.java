@@ -1,4 +1,4 @@
-package com.example.spectator;
+package com.example.addon;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
