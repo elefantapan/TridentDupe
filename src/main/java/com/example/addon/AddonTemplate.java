@@ -2,7 +2,7 @@ package com.example.addon;
 
 import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
-import com.example.addon.hud.SpectatorHud;
+import com.example.addon.hud.SpectatorHUD;
 import com.example.addon.modules.AnvilQuickCombine;
 import com.example.addon.modules.SpectatorESP;
 import com.example.addon.modules.SpectatorWarn;
@@ -34,7 +34,7 @@ public class AddonTemplate extends MeteorAddon {
         Commands.add(new CommandExample());
 
         Hud.get().register(HudExample.INFO);
-        Hud.get().register(SpectatorHud.INFO);
+        Hud.get().register(SpectatorHUD.INFO);
     }
 
     @Override
