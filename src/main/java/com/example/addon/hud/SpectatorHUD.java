@@ -1,8 +1,9 @@
-package com.example.spectator.hud;
+package com.example.addon.hud;
 
-import com.example.spectator.SpectatorUtils;
+import com.example.addon.AddonTemplate;
+
+import com.example.addon.SpectatorUtils;
 import meteordevelopment.meteorclient.settings.*;
-import meteordevelopment.meteorclient.systems.hud.Hud;
 import meteordevelopment.meteorclient.systems.hud.HudElement;
 import meteordevelopment.meteorclient.systems.hud.HudElementInfo;
 import meteordevelopment.meteorclient.systems.hud.HudRenderer;
@@ -14,7 +15,7 @@ import java.util.List;
 
 public class SpectatorHud extends HudElement {
     public static final HudElementInfo<SpectatorHud> INFO = new HudElementInfo<>(
-        Hud.GROUP, "spectator-hud", "Lists everyone currently in spectator mode.", SpectatorHud::new);
+        AddonTemplate.HUD_GROUP, "spectator-hud", "Lists everyone currently in spectator mode.", SpectatorHud::new);
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
