@@ -1,7 +1,7 @@
 package com.example.addon.modules;
 
-import com.example.spectator.SpectatorAddon;
-import com.example.spectator.SpectatorUtils;
+import com.example.addon.AddonTemplate;
+import com.example.addon.SpectatorUtils;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.renderer.ShapeMode;
 import meteordevelopment.meteorclient.settings.*;
@@ -36,7 +36,7 @@ public class SpectatorESP extends Module {
         .defaultValue(0).min(0).sliderMax(256).build());
 
     public SpectatorESP() {
-        super(SpectatorAddon.CATEGORY, "spectator-esp", "Draws a box (and optional tracer) around players in spectator mode.");
+        super(AddonTemplate.CATEGORY, "spectator-esp", "Draws a box (and optional tracer) around players in spectator mode.");
     }
 
     @EventHandler
