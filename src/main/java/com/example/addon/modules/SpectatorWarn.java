@@ -1,4 +1,4 @@
-package com.example.spectator.modules;
+package com.example.addon.modules;
 
 import com.example.spectator.SpectatorAddon;
 import com.example.spectator.SpectatorUtils;
