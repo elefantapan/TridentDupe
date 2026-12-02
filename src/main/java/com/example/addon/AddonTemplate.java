@@ -2,11 +2,11 @@ package com.example.addon;
 
 import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
-import com.example.addon.modules.TridentDupe;
+import com.example.addon.hud.SpectatorHud;
 import com.example.addon.modules.AnvilQuickCombine;
 import com.example.addon.modules.SpectatorESP;
-import com.example.addon.modules.SpectatorHUD;
-import com.example.addon.modules.SpectatorTotem;
+import com.example.addon.modules.SpectatorWarn;
+import com.example.addon.modules.TridentDupe;
 import com.mojang.logging.LogUtils;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.commands.Commands;
@@ -29,12 +29,12 @@ public class AddonTemplate extends MeteorAddon {
         Modules.get().add(new TridentDupe());
         Modules.get().add(new AnvilQuickCombine());
         Modules.get().add(new SpectatorESP());
-        Modules.get().add(new SpectatorTotem());
+        Modules.get().add(new SpectatorWarn());
 
         Commands.add(new CommandExample());
 
         Hud.get().register(HudExample.INFO);
-        Hud.get().register(SpectatorHUD.INFO);
+        Hud.get().register(SpectatorHud.INFO);
     }
 
     @Override
